@@ -15,11 +15,20 @@ class HelloWorldControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    void testHelloWorldEndpoint() throws Exception {
+    void root_shouldReturnHelloView_withDefaultMessage() throws Exception {
         mockMvc.perform(get("/"))
                .andExpect(status().isOk())
                .andExpect(view().name("hello"))
                .andExpect(model().attribute("title", "Spring Boot MVC Introduction"))
                .andExpect(model().attribute("message", "Hello World from Spring Boot MVC!"));
+    }
+
+    @Test
+    void pathParam_shouldReturnHelloView_withPersonalizedMessage() throws Exception {
+        mockMvc.perform(get("/Nelil"))
+               .andExpect(status().isOk())
+               .andExpect(view().name("hello"))
+               .andExpect(model().attribute("title", "Spring Boot MVC Introduction"))
+               .andExpect(model().attribute("message", "Hello Nelil! Welcome to Spring Boot MVC!"));
     }
 }

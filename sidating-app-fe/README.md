@@ -37,6 +37,3 @@ npm run build
 ```sh
 npm run lint
 ```
-## Hasil Test
-
-![Hasil coverage](./tests_coverage.png)

@@ -11,8 +11,13 @@ const props = defineProps<{
 const emit = defineEmits(['update:modelValue'])
 
 const users = computed(() => {
-  const set = new Set(props.posts.map(p => p.userId))
-  return [{ label: 'Semua User', value: 'all' }, ...[...set].map(u => ({ label: u, value: u }))]
+  const uniqueIds = [...new Set(props.posts.map(p => p.userProfileId))]
+  const items = uniqueIds.map(id => {
+    const post = props.posts.find(p => p.userProfileId === id)
+    const label = post?.userProfileName || id
+    return { label, value: id }
+  })
+  return [{ label: 'Semua User', value: 'all' }, ...items]
 })
 
 const sortItems = [
@@ -27,6 +32,23 @@ const updateUser = (v: string) =>
 const updateSort = (v: string) =>
   emit('update:modelValue', { ...props.modelValue, sort: v as 'asc' | 'desc' | 'all' })
 </script>
+
+<template>
+  <div class="flex items-center gap-3">
+    <VDropdown
+      :items="users"
+      :model-value="modelValue.user"
+      placeholder="Pilih User"
+      @update:modelValue="updateUser"
+    />
+    <VDropdown
+      :items="sortItems"
+      :model-value="modelValue.sort"
+      placeholder="Sort"
+      @update:modelValue="updateSort"
+    />
+  </div>
+</template>
 
 <template>
   <div class="flex items-center gap-3">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import VButton from '../common/VButton.vue'
-import { profileService } from '@/services/profile.service'
+import { useUserProfileStore } from '@/stores/profile/profile.store'
 import { toast } from 'vue-sonner'
 
 const emit = defineEmits(['deleted'])
@@ -12,25 +12,20 @@ const { profileId } = defineProps({
   },
 })
 
-const deleteProfile = () => {
-  const removed = profileService.deleteProfile(profileId)
-  if (removed) {
-    toast.success('Profile deleted successfully')
-    emit('deleted', profileId)
-  } else {
-    toast.error('Failed to delete profile')
-  }
+const profileStore = useUserProfileStore()
+
+const deleteProfile = async () => {
+  if (!confirm('Yakin ingin menghapus profil ini?')) return
+  await profileStore.deleteProfile(profileId)
+  emit('deleted', profileId)
 }
 </script>
 
 <template>
-  <VButton @click="deleteProfile" class="del-button">Hapus</VButton>
+  <VButton
+    @click="deleteProfile"
+    class="bg-rose-600 hover:bg-rose-800 text-white font-semibold rounded-full px-4 py-1.5"
+  >
+    Hapus
+  </VButton>
 </template>
-
-<style scoped>
-@reference "@/assets/main.css";
-
-.del-button {
-  @apply bg-rose-600 hover:bg-rose-800 text-white;
-}
-</style>

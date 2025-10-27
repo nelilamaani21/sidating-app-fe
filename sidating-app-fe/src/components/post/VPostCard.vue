@@ -16,7 +16,7 @@ const props = defineProps<{
 const labelMap = computed<Record<string, string>>(() =>
   Object.fromEntries((props.profiles ?? []).map(p => [p.id, p.label]))
 )
-const userLabel = computed(() => labelMap.value[props.post.userId] ?? props.post.userId)
+const userLabel = computed(() => labelMap.value[props.post.userProfileId] ?? props.post.userProfileId)
 
 /* ---------- like by selected profile ---------- */
 const selectedUserId = ref<string>('')

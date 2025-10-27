@@ -1,61 +1,59 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import VPostCard from '@/components/post/VPostCard.vue'
-import { postService } from '@/services/post.service'
-import { profileService } from '@/services/profile.service'
-import type { Post } from '@/interfaces/post.interface'
+import { usePostStore } from '@/stores/post/post.store'
+import { useUserProfileStore } from '@/stores/profile/profile.store'
+import { storeToRefs } from 'pinia'
 
-const allPosts = ref<Post[]>(postService.getAllPosts())
+const postStore = usePostStore()
+const profileStore = useUserProfileStore()
 
-// daftar profiles untuk dropdown (nama/tampilan)
-const profiles = ref(profileService.getAllProfiles().map(p => ({
-  id: p.id,
-  label: p.name || p.nickname || p.email || p.id,
-})))
+// reactive reference dari store
+const { posts, loading } = storeToRefs(postStore)
+const { profiles } = storeToRefs(profileStore)
 
-// FILTER DRAFT (UI) & APPLIED (yang dipakai komputasi)
-const filterDraft = ref<{ user: string; sort: 'asc' | 'desc' }>({
-  user: '',      // '' = semua user
-  sort: 'desc',  // 'Newest'
-})
-const filterApplied = ref<{ user: string; sort: 'asc' | 'desc' }>({
-  user: '',
-  sort: 'desc',
+// load data post & profile dari backend
+onMounted(async () => {
+  await Promise.all([postStore.fetchPosts(), profileStore.fetchProfiles()])
 })
 
-const applyFilter = () => {
-  filterApplied.value = { ...filterDraft.value }
-}
+// map profile untuk dropdown
+const profileOptions = computed(() =>
+  profiles.value.map(p => ({
+    id: p.id,
+    label: p.name || p.nickname || p.email || p.id,
+  }))
+)
+
+// filter UI
+const filterDraft = ref({ user: '', sort: 'desc' })
+const filterApplied = ref({ user: '', sort: 'desc' })
+
+const applyFilter = () => (filterApplied.value = { ...filterDraft.value })
 const resetFilter = () => {
   filterDraft.value = { user: '', sort: 'desc' }
   filterApplied.value = { user: '', sort: 'desc' }
 }
 
-// hasil yang ditampilkan
+// hasil filter yang ditampilkan
 const shownPosts = computed(() => {
-  let arr = [...allPosts.value]
+  let arr = [...posts.value]
   if (filterApplied.value.user) {
-    arr = arr.filter(p => p.userId === filterApplied.value.user)
+    arr = arr.filter(p => p.userProfileId === filterApplied.value.user)
   }
   arr.sort((a, b) =>
     filterApplied.value.sort === 'asc'
-      ? a.createdAt.getTime() - b.createdAt.getTime()
-      : b.createdAt.getTime() - a.createdAt.getTime()
+      ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   )
   return arr
 })
-
-// sinkron list saat ada card menghapus data
-const handleDeleted = (id: string) => {
-  allPosts.value = allPosts.value.filter(p => p.id !== id)
-}
 </script>
 
 <template>
   <main class="w-full min-h-screen bg-pink-50 pt-24 pb-16 px-4">
     <section class="mx-auto max-w-7xl space-y-6">
-      <!-- Bar atas -->
       <div class="flex items-center justify-between">
         <h1 class="text-2xl font-bold">Post</h1>
         <RouterLink
@@ -66,28 +64,24 @@ const handleDeleted = (id: string) => {
         </RouterLink>
       </div>
 
-      <!-- Filter area -->
+      <!-- Filter -->
       <div class="rounded-xl bg-white p-4 shadow-sm space-y-3">
         <div class="grid gap-3 md:grid-cols-2">
+          <!-- Dropdown User -->
           <div class="space-y-2">
             <label class="text-sm text-gray-600">Filter by user</label>
-            <select
-              v-model="filterDraft.user"
-              class="w-full rounded-md border px-3 py-2"
-            >
+            <select v-model="filterDraft.user" class="w-full rounded-md border px-3 py-2">
               <option value="">Semua user</option>
-              <option v-for="u in profiles" :key="u.id" :value="u.id">
+              <option v-for="u in profileOptions" :key="u.id" :value="u.id">
                 {{ u.label }}
               </option>
             </select>
           </div>
 
+          <!-- Sort -->
           <div class="space-y-2">
             <label class="text-sm text-gray-600">Sort by</label>
-            <select
-              v-model="filterDraft.sort"
-              class="w-full rounded-md border px-3 py-2"
-            >
+            <select v-model="filterDraft.sort" class="w-full rounded-md border px-3 py-2">
               <option value="desc">Newest</option>
               <option value="asc">Oldest</option>
             </select>
@@ -110,8 +104,13 @@ const handleDeleted = (id: string) => {
         </div>
       </div>
 
-      <!-- Grid card -->
-      <template v-if="shownPosts.length">
+      <!-- Loading -->
+      <template v-if="postStore.loading">
+        <p class="text-center text-gray-500 py-10">Loading posts...</p>
+      </template>
+
+      <!-- Grid -->
+      <template v-else-if="shownPosts.length">
         <div
           class="grid gap-6 md:gap-7
                  [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]"
@@ -120,15 +119,18 @@ const handleDeleted = (id: string) => {
             v-for="p in shownPosts"
             :key="p.id"
             :post="p"
-            :profiles="profiles"
-            @deleted="handleDeleted"
+            :profiles="profileOptions"
+            @deleted="postStore.fetchPosts()"
+
           />
         </div>
       </template>
 
-      <!-- Empty state -->
+      <!-- Empty -->
       <template v-else>
-        <div class="flex flex-col items-center justify-center rounded-xl border bg-white py-16 px-6 text-center">
+        <div
+          class="flex flex-col items-center justify-center rounded-xl border bg-white py-16 px-6 text-center"
+        >
           <p class="mb-3 text-gray-600">Belum ada post yang cocok.</p>
           <RouterLink
             to="/posts/create"

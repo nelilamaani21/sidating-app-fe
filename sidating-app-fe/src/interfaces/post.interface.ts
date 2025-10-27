@@ -1,14 +1,29 @@
 export interface Post {
   id: string;
-  userId: string;
+  userProfileId: string;
+   userProfileName?: string
   imageUrl: string;
   caption: string;
-  createdAt: Date;
+  createdAt: string | Date;
   likes: string[];
 }
 
 export interface PostRequest {
-  userId: string;
-  imageUrl: string;
-  caption: string;
+  id?: string
+  userProfileId?: string
+  imageUrl: string
+  caption?: string
+  isActive?: boolean
+}
+
+export interface PostResponse {
+  id: string
+  userProfileId: string
+  userProfileName: string
+  imageUrl: string
+  caption: string
+  createdAt: string
+  likeCount: number
+  likes: string[]
+  timeAgo: string
 }

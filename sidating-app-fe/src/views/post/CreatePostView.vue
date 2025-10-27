@@ -2,55 +2,67 @@
 import { ref, onMounted, onActivated } from 'vue'
 import { useRouter, onBeforeRouteUpdate } from 'vue-router'
 import VPostForm from '@/components/post/VPostForm.vue'
-import { postService } from '@/services/post.service'
-import { profileService } from '@/services/profile.service'
+import { useUserProfileStore } from '@/stores/profile/profile.store'
+import { usePostStore } from '@/stores/post/post.store'
+import type { UserProfile } from '@/interfaces/profile.interface'
 import type { PostRequest } from '@/interfaces/post.interface'
 
+// store
+const userProfileStore = useUserProfileStore()
+const postStore = usePostStore()
+
+// router & state
 const router = useRouter()
 const submitting = ref(false)
+const form = ref<PostRequest>({
+  userProfileId: '',
+  imageUrl: '',
+  caption: '',
+})
 
-// model form
-const form = ref<PostRequest>({ userId: '', imageUrl: '', caption: '' })
-
-// daftar user untuk dropdown (REACTIVE + auto-refresh)
+// reactive dropdown profile list
 const profiles = ref<Array<{ id: string; label: string }>>([])
 
-const loadProfiles = () => {
-  profiles.value = profileService.getAllProfiles().map(p => ({
+// fungsi load profile dari store Pinia
+const loadProfiles = async () => {
+  await userProfileStore.fetchProfiles()
+  profiles.value = userProfileStore.profiles.map((p: UserProfile) => ({
     id: p.id,
-    label: p.name || p.nickname || p.email || p.id,
+    label: p.name || p.nickname || p.email,
   }))
 }
 
-// muat saat halaman tampil pertama kali
+// load pertama kali dan setiap route aktif
 onMounted(loadProfiles)
-// muat lagi kalau balik ke halaman ini (keep-alive)
 onActivated(loadProfiles)
-// muat lagi kalau route berubah ke path yang sama
 onBeforeRouteUpdate((_to, _from, next) => {
   loadProfiles()
   next()
 })
 
-// --- mini toast ---
-const toast = ref<{show:boolean; type:'success'|'error'; msg:string}>({
-  show:false, type:'success', msg:''
+// toast sederhana
+const toast = ref<{ show: boolean; type: 'success' | 'error'; msg: string }>({
+  show: false,
+  type: 'success',
+  msg: '',
 })
-const showToast = (type:'success'|'error', msg:string, ms=3000) => {
-  toast.value = { show:true, type, msg }
+const showToast = (type: 'success' | 'error', msg: string, ms = 3000) => {
+  toast.value = { show: true, type, msg }
   setTimeout(() => (toast.value.show = false), ms)
 }
 
+// handle submit
 const handleSubmit = async (payload: PostRequest) => {
   try {
-    if (!payload.userId) {
+    if (!payload.userProfileId) {
       showToast('error', 'Pilih user terlebih dahulu')
       return
     }
+
     submitting.value = true
-    postService.createPost(payload)
+    await postStore.createPost(payload) // 🔥 GANTI INI
     showToast('success', 'Post berhasil dibuat!')
-    await new Promise(r => setTimeout(r, 3000)) // beri waktu toast tampil
+    await new Promise((r) => setTimeout(r, 1500))
     router.push('/posts')
   } catch (e) {
     console.error(e)
@@ -89,6 +101,12 @@ const handleSubmit = async (payload: PostRequest) => {
 </template>
 
 <style scoped>
-.fade-enter-active,.fade-leave-active{transition:opacity .2s}
-.fade-enter-from,.fade-leave-to{opacity:0}
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
 </style>

@@ -1,49 +1,81 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import VPostForm from '@/components/post/VPostForm.vue'
-import { postService } from '@/services/post.service'
+import { usePostStore } from '@/stores/post/post.store'
+import { useUserProfileStore } from '@/stores/profile/profile.store'
+import { storeToRefs } from 'pinia'
+import type { PostRequest } from '@/interfaces/post.interface'
 
-type PostForm = { userId: string; imageUrl: string; caption: string }
+const postStore = usePostStore()
+const profileStore = useUserProfileStore()
+const { profiles } = storeToRefs(profileStore)
 
 const route = useRoute()
 const router = useRouter()
-const submitting = ref(false)
-const form = ref<PostForm>({ userId: '', imageUrl: '', caption: '' })
 
-// toast seragam
-const toast = ref<{show:boolean; type:'success'|'error'; msg:string}>({
-  show:false, type:'success', msg:''
+const submitting = ref(false)
+const loading = ref(true)
+const form = ref<PostRequest>({
+  id: '',
+  userProfileId: '',
+  imageUrl: '',
+  caption: '',
 })
-const showToast = (type:'success'|'error', msg:string, ms=1600) => {
-  toast.value = { show:true, type, msg }
-  setTimeout(() => (toast.value.show = false), ms)
+
+// 🧩 Fungsi load data post
+const loadPost = async () => {
+  loading.value = true
+  const id = route.params.id as string
+
+  if (!id) {
+    alert('ID post tidak ditemukan di URL.')
+    router.push('/posts')
+    return
+  }
+
+  // pastikan profile sudah ada (buat dropdown)
+  await profileStore.fetchProfiles()
+
+  const post = await postStore.getPostById(id)
+
+  if (!post) {
+    alert('Post tidak ditemukan.')
+    router.push('/posts')
+    return
+  }
+
+  // isi form dengan data yang diambil
+  form.value = {
+    id: post.id,
+    userProfileId: post.userProfileId,
+    imageUrl: post.imageUrl,
+    caption: post.caption,
+  }
+
+  loading.value = false
 }
 
 onMounted(() => {
-  const id = route.params.id as string
-  const post = postService.getPost(id)
-  if (!post) {
-    showToast('error', 'Post tidak ditemukan')
-    setTimeout(() => router.push('/posts'), 800)
-    return
-  }
-  form.value = { userId: post.userId, imageUrl: post.imageUrl, caption: post.caption }
+  loadPost()
 })
 
-const handleSubmit = async (payload: PostForm) => {
+// 🧩 submit handler
+const handleSubmit = async (payload: PostRequest) => {
   try {
     submitting.value = true
-    const id = route.params.id as string
-    const updated = postService.updatePost(id, payload)
-    if (!updated) throw new Error('not found')
+    const updated = await postStore.updatePost(payload)
 
-    showToast('success', 'Post berhasil diupdate!')
-    await new Promise(r => setTimeout(r, 1000))
-    router.push('/posts')
-  } catch (e) {
-    console.error(e)
-    showToast('error', 'Gagal mengupdate post!')
+    if (updated) {
+      alert('✅ Post berhasil diperbarui!')
+      await postStore.fetchPosts()
+      router.push('/posts')
+    } else {
+      alert('⚠️ Gagal memperbarui post.')
+    }
+  } catch (err) {
+    console.error(err)
+    alert('Terjadi kesalahan saat update post.')
   } finally {
     submitting.value = false
   }
@@ -52,25 +84,25 @@ const handleSubmit = async (payload: PostForm) => {
 
 <template>
   <main class="w-full min-h-screen bg-pink-50 pt-24 pb-16 px-4">
-    <section class="max-w-5xl mx-auto">
+    <section class="max-w-5xl mx-auto rounded-xl border bg-white shadow-sm p-6">
       <h1 class="mb-6 text-2xl font-bold text-pink-600">Edit Post</h1>
-      <VPostForm v-model="form" :submitting="submitting" submit-text="Save Changes" @submit="handleSubmit"/>
-    </section>
 
-    <!-- TOAST -->
-    <transition name="fade">
-      <div
-        v-if="toast.show"
-        class="fixed right-4 top-24 z-50 rounded-lg px-4 py-2 text-sm shadow-lg text-white"
-        :class="toast.type === 'success' ? 'bg-green-600' : 'bg-red-600'"
-      >
-        {{ toast.msg }}
-      </div>
-    </transition>
+      <template v-if="loading">
+        <p class="text-gray-500 text-center py-8">Memuat data post...</p>
+      </template>
+
+      <template v-else>
+        <VPostForm
+          v-model="form"
+          :profiles="profiles.map((p: { id: any; name: any; nickname: any; email: any }) => ({
+            id: p.id,
+            label: p.name || p.nickname || p.email || p.id,
+          }))"
+          :submitting="submitting"
+          submit-text="Update"
+          @submit="handleSubmit"
+        />
+      </template>
+    </section>
   </main>
 </template>
-
-<style scoped>
-.fade-enter-active,.fade-leave-active{transition:opacity .2s}
-.fade-enter-from,.fade-leave-to{opacity:0}
-</style>

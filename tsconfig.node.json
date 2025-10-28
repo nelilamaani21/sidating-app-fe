@@ -8,11 +8,11 @@
     "playwright.config.*",
     "eslint.config.*"
   ],
-  "compilerOptions": {
-    "noEmit": true,
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+ "compilerOptions": {
+    "composite": true,
     "module": "ESNext",
-    "moduleResolution": "Bundler",
+    "moduleResolution": "Node",
+    "allowSyntheticDefaultImports": true,
     "types": ["node"]
-  }
+  },
 }

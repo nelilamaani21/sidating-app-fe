@@ -8,6 +8,7 @@
 ### dotenv ###
 .env
 
+
 ### Eclipse ###
 .metadata
 bin/
@@ -82,30 +83,30 @@ Brewfile.lock.json
 # Reference: https://intellij-support.jetbrains.com/hc/en-us/articles/206544839
 
 # User-specific stuff
-.idea/**/workspace.xml
-.idea/**/tasks.xml
-.idea/**/usage.statistics.xml
-.idea/**/dictionaries
-.idea/**/shelf
+.idea//workspace.xml
+.idea//tasks.xml
+.idea//usage.statistics.xml
+.idea//dictionaries
+.idea//shelf
 
 # AWS User-specific
-.idea/**/aws.xml
+.idea//aws.xml
 
 # Generated files
-.idea/**/contentModel.xml
+.idea//contentModel.xml
 
 # Sensitive or high-churn files
-.idea/**/dataSources/
-.idea/**/dataSources.ids
-.idea/**/dataSources.local.xml
-.idea/**/sqlDataSources.xml
-.idea/**/dynamic.xml
-.idea/**/uiDesigner.xml
-.idea/**/dbnavigator.xml
+.idea//dataSources/
+.idea//dataSources.ids
+.idea//dataSources.local.xml
+.idea//sqlDataSources.xml
+.idea//dynamic.xml
+.idea//uiDesigner.xml
+.idea//dbnavigator.xml
 
 # Gradle
-.idea/**/gradle.xml
-.idea/**/libraries
+.idea//gradle.xml
+.idea//libraries
 
 # Gradle and Maven with auto-import
 # When using Gradle or Maven with auto-import, you should exclude module files,
@@ -124,7 +125,7 @@ Brewfile.lock.json
 cmake-build-*/
 
 # Mongo Explorer plugin
-.idea/**/mongoSettings.xml
+.idea//mongoSettings.xml
 
 # File-based project format
 *.iws
@@ -261,7 +262,7 @@ lerna-debug.log*
 .pnpm-debug.log*
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
-report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+report.[0-9].[0-9].[0-9].[0-9].json
 
 # Runtime data
 pids
@@ -518,14 +519,13 @@ $RECYCLE.BIN/
 *.msix
 *.msm
 *.msp
-
 # Windows shortcuts
 *.lnk
 
 ### Gradle ###
 .gradle
 **/build/
-!src/**/build/
+!src//build/
 
 # Ignore Gradle GUI config
 gradle-app.setting
@@ -550,7 +550,3 @@ gradle-app.setting
 *.hprof
 
 # End of https://www.toptal.com/developers/gitignore/api/windows,macos,linux,homebrew,gradle,java,node,vue,vuejs,visualstudiocode,intellij+all,eclipse,sublimetext,nanoc,vim,notepadpp,dbeaver,venv,dotenv
-
-.env
-.env.*
-!.env.example

@@ -14,9 +14,11 @@ const props = defineProps<{
 
 /* ---------- map id → label ---------- */
 const labelMap = computed<Record<string, string>>(() =>
-  Object.fromEntries((props.profiles ?? []).map(p => [p.id, p.label]))
+  Object.fromEntries((props.profiles ?? []).map((p) => [p.id, p.label])),
 )
-const userLabel = computed(() => labelMap.value[props.post.userProfileId] ?? props.post.userProfileId)
+const userLabel = computed(
+  () => labelMap.value[props.post.userProfileId] ?? props.post.userProfileId,
+)
 
 /* ---------- like by selected profile ---------- */
 const selectedUserId = ref<string>('')
@@ -48,19 +50,12 @@ const canLike = computed(() => !!selectedUserId.value)
 
       <!-- ROW SELECT + LIKE -->
       <div class="flex h-10 items-stretch gap-2">
-        <select
-          v-model="selectedUserId"
-          class="h-10 w-full flex-1 rounded-md border px-3"
-        >
+        <select v-model="selectedUserId" class="h-10 w-full flex-1 rounded-md border px-3">
           <option value="">Select a profile</option>
           <option v-for="u in profiles" :key="u.id" :value="u.id">{{ u.label }}</option>
         </select>
 
-        <VLikeButton
-          v-if="canLike"
-          :post-id="post.id"
-          :current-user-id="selectedUserId"
-        />
+        <VLikeButton v-if="canLike" :post-id="post.id" :current-user-id="selectedUserId" />
         <button
           v-else
           disabled
@@ -100,7 +95,7 @@ const canLike = computed(() => !!selectedUserId.value)
 
 <style scoped>
 /* clamp 2 baris untuk caption */
-.clamp-2{
+.clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

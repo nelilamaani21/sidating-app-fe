@@ -27,6 +27,17 @@ export interface UserProfileRequest {
   email: string;
   phoneNumber: string;
   interests: string[];
+  username?: string;
+  password?: string;
+}
+
+export interface CurrentUser {
+  id: string;
+  name: string;
+  username: string;
+  email: string;
+  roleName: string;
+  nickName: string;
 }
 
 export interface UserProfileOptions {

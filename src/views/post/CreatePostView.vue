@@ -54,10 +54,10 @@ const showToast = (type: 'success' | 'error', msg: string, ms = 3000) => {
 // handle submit
 const handleSubmit = async (payload: PostRequest) => {
   try {
-    if (!payload.userProfileId) {
-      showToast('error', 'Pilih user terlebih dahulu')
-      return
-    }
+    // if (!payload.userProfileId) {
+    //   showToast('error', 'Pilih user terlebih dahulu')
+    //   return
+    // }
 
     submitting.value = true
     await postStore.createPost(payload) // 🔥 GANTI INI

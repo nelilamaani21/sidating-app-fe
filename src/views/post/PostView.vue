@@ -5,6 +5,8 @@ import VPostCard from '@/components/post/VPostCard.vue'
 import { usePostStore } from '@/stores/post/post.store'
 import { useUserProfileStore } from '@/stores/profile/profile.store'
 import { storeToRefs } from 'pinia'
+import { isAdmin } from '@/lib/rbac'
+import { toast } from 'vue-sonner'
 
 const postStore = usePostStore()
 const profileStore = useUserProfileStore()
@@ -15,7 +17,13 @@ const { profiles } = storeToRefs(profileStore)
 
 // load data post & profile dari backend
 onMounted(async () => {
+  await postStore.fetchPosts()
+  await profileStore.fetchProfiles()
   await Promise.all([postStore.fetchPosts(), profileStore.fetchProfiles()])
+
+  for (var i in postStore.posts) {
+    
+  }
 })
 
 // map profile untuk dropdown
@@ -68,7 +76,7 @@ const shownPosts = computed(() => {
       <div class="rounded-xl bg-white p-4 shadow-sm space-y-3">
         <div class="grid gap-3 md:grid-cols-2">
           <!-- Dropdown User -->
-          <div class="space-y-2">
+          <div v-if="isAdmin()" class="space-y-2">
             <label class="text-sm text-gray-600">Filter by user</label>
             <select v-model="filterDraft.user" class="w-full rounded-md border px-3 py-2">
               <option value="">Semua user</option>
@@ -121,7 +129,7 @@ const shownPosts = computed(() => {
             :post="p"
             :profiles="profileOptions"
             @deleted="postStore.fetchPosts()"
-
+            @liked="postStore.fetchPosts()"
           />
         </div>
       </template>
@@ -136,7 +144,7 @@ const shownPosts = computed(() => {
             to="/posts/create"
             class="rounded-md bg-pink-600 px-4 py-2 text-white hover:bg-pink-700"
           >
-            Buat Post Baru
+            Buat Posaru
           </RouterLink>
         </div>
       </template>

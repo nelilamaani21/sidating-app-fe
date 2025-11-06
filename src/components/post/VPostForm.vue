@@ -4,6 +4,7 @@ import VInput from '@/components/common/VInput.vue'
 import VTextArea from '@/components/common/VTextArea.vue'
 import VButton from '@/components/common/VButton.vue'
 import type { PostRequest } from '@/interfaces/post.interface'
+import { isAdmin } from '@/lib/rbac'
 
 /**
  * Props:
@@ -51,11 +52,10 @@ const onSubmit = (e: Event) => {
 <template>
   <form class="flex flex-col gap-6 py-4" @submit.prevent="onSubmit">
     <!-- User Selector -->
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <!-- <div v-if="isAdmin()">
       <div class="space-y-1">
         <label for="userProfileId" class="text-sm text-gray-600">User Profile</label>
 
-        <!-- Dropdown jika ada profiles -->
         <template v-if="profiles && profiles.length">
           <select
             id="userProfileId"
@@ -74,7 +74,6 @@ const onSubmit = (e: Event) => {
           </select>
         </template>
 
-        <!-- Input manual jika tidak ada profiles -->
         <template v-else>
           <VInput
             v-model="m.userProfileId"
@@ -85,8 +84,9 @@ const onSubmit = (e: Event) => {
           />
         </template>
       </div>
+    </div> -->
 
-      <!-- Image URL -->
+    <!-- Image URL -->
       <VInput
         v-model="m.imageUrl"
         id="imageUrl"
@@ -95,7 +95,6 @@ const onSubmit = (e: Event) => {
         placeholder="https://example.com/image.jpg"
         required
       />
-    </div>
 
     <!-- Caption -->
     <VTextArea

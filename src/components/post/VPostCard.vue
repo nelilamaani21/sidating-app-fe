@@ -4,8 +4,12 @@ import { RouterLink } from 'vue-router'
 import type { Post } from '@/interfaces/post.interface'
 import VLikeButton from '@/components/post/VLikeButton.vue'
 import VDeletePostButton from '@/components/post/VDeletePostButton.vue'
+import { getCurrentUser } from '@/lib/auth'
 
-const emit = defineEmits<{ (e: 'deleted', id: string): void }>()
+const emit = defineEmits<{
+  (e: 'liked'): void
+  (e: 'deleted', id: string): void
+}>()
 const props = defineProps<{
   post: Post
   /** daftar profil untuk menampilkan nama di kartu & dropdown like */
@@ -48,26 +52,8 @@ const canLike = computed(() => !!selectedUserId.value)
         </div>
       </div>
 
-      <!-- ROW SELECT + LIKE -->
-      <div class="flex h-10 items-stretch gap-2">
-        <select v-model="selectedUserId" class="h-10 w-full flex-1 rounded-md border px-3">
-          <option value="">Select a profile</option>
-          <option v-for="u in profiles" :key="u.id" :value="u.id">{{ u.label }}</option>
-        </select>
-
-        <VLikeButton v-if="canLike" :post-id="post.id" :current-user-id="selectedUserId" />
-        <button
-          v-else
-          disabled
-          class="h-10 w-[56px] rounded-md border px-3 text-sm text-slate-400"
-          title="Pilih profile dulu untuk Like"
-        >
-          ♡
-        </button>
-      </div>
-
       <!-- ACTIONS -->
-      <div class="mt-auto flex flex-wrap items-center gap-2 pt-2">
+      <div class="mt-auto flex flex-row justify-between items-center gap-2 pt-2">
         <RouterLink
           :to="{ name: 'detail-post', params: { id: post.id } }"
           class="inline-flex items-center justify-center rounded-full bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-blue-700"
@@ -76,6 +62,7 @@ const canLike = computed(() => !!selectedUserId.value)
         </RouterLink>
 
         <RouterLink
+          v-if="getCurrentUser()?.id === props.post.userProfileId"
           :to="{ name: 'edit-post', params: { id: post.id } }"
           class="inline-flex items-center justify-center rounded-full bg-yellow-400 px-4 py-1.5 text-sm font-semibold text-gray-900 transition hover:bg-yellow-500"
         >
@@ -83,11 +70,19 @@ const canLike = computed(() => !!selectedUserId.value)
         </RouterLink>
 
         <VDeletePostButton
+          v-if="getCurrentUser()?.id === props.post.userProfileId"
           :post-id="post.id"
           size="sm"
           class="inline-flex items-center justify-center"
           @deleted="emit('deleted', $event)"
         />
+        <VLikeButton
+          :post-id="post.id"
+          :current-user-id="selectedUserId"
+          :likes="props.post.likes"
+          v-on:is-liked="emit('liked')">
+          ♡
+        </VLikeButton>
       </div>
     </div>
   </article>

@@ -6,6 +6,7 @@ import { usePostStore } from '@/stores/post/post.store'
 import { useUserProfileStore } from '@/stores/profile/profile.store'
 import VLikeButton from '@/components/post/VLikeButton.vue'
 import VDeletePostButton from '@/components/post/VDeletePostButton.vue'
+import ReplySection from '@/components/reply/ReplySection.vue'
 
 // setup store & router
 const route = useRoute()
@@ -136,6 +137,12 @@ const likedUsers = computed(() => {
             Edit
           </button>
         </RouterLink>
+
+        <!-- Reply Section -->
+    <div class="mt-8 pt-8 border-t border-gray-200">
+      <ReplySection :postId="postId" />
+    </div>
+
 
         <!-- Dropdown + Like -->
         <div class="flex items-center gap-2">
